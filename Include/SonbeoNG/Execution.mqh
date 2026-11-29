@@ -16,8 +16,11 @@ bool ExecuteOrder(int dir, double lot, double estLoss,
                   double slPrice, double tpPrice,
                   string sigSrc, string slSrc, double touchLevel,
                   CTrade &trade, CPositionInfo &posInfo,
-                  SPositionState &pos, long magic, double riskPct)
+                  SPositionState &pos, long magic, double riskPct,
+                  bool &wasSent)
   {
+   wasSent = false;
+
    // --- Filling mode: resolve per-symbol, skip if none supported
    long fillFlags = SymbolInfoInteger(_Symbol, SYMBOL_FILLING_MODE);
    if(fillFlags == 0)
@@ -45,6 +48,7 @@ bool ExecuteOrder(int dir, double lot, double estLoss,
          " estLoss=", DoubleToString(estLoss, 2));
 
    // --- Send market order
+   wasSent = true;
    bool sent = (dir == 1)
                ? trade.Buy (lot, _Symbol, 0, slPrice, tpPrice, sigSrc)
                : trade.Sell(lot, _Symbol, 0, slPrice, tpPrice, sigSrc);

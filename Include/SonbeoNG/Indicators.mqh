@@ -127,4 +127,30 @@ bool BarTouches(double barLow, double barHigh, double barClose,
    return false;
   }
 
+//--- Return raw trend components for near-miss diagnostics.
+//--- Outputs: ema15, ema21, ema35 (bar 1), angle (degrees, signed), atr.
+//--- Returns false if any value is unavailable.
+bool GetTrendVals(int hEMA15, int hEMA21, int hEMA35, int hATR14,
+                  int L,
+                  double &outEma15, double &outEma21, double &outEma35,
+                  double &outAngle, double &outAtr)
+  {
+   outEma15 = IndVal(hEMA15, 1);
+   outEma21 = IndVal(hEMA21, 1);
+   outEma35 = IndVal(hEMA35, 1);
+   double ema35_L = IndVal(hEMA35, 1 + L);
+   outAtr   = IndVal(hATR14, 1);
+
+   if(outEma15 == EMPTY_VALUE || outEma21 == EMPTY_VALUE ||
+      outEma35  == EMPTY_VALUE || ema35_L  == EMPTY_VALUE ||
+      outAtr    == EMPTY_VALUE || outAtr   == 0.0)
+     {
+      outAngle = EMPTY_VALUE;
+      return false;
+     }
+
+   outAngle = MathArctan((outEma35 - ema35_L) / outAtr) * 180.0 / M_PI;
+   return true;
+  }
+
 #endif // INDICATORS_MQH
